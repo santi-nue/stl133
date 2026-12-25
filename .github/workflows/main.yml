@@ -1,10 +1,6 @@
 name: Build Android APK
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -49,5 +45,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: app/build/outputs/apk/debug/*.apk
+          tag_name: v1.0.0
+          name: Release v1.0.0
           generate_release_notes: true
           fail_on_unmatched_files: true
