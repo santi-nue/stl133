@@ -44,3 +44,10 @@ jobs:
           name: apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: app/build/outputs/apk/debug/*.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true
