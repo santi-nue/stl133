@@ -1,0 +1,35 @@
+name: Publish uploaded file as release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. v1.0.0"
+        required: true
+      file_name:
+        description: "Uploaded file name, e.g. my-app.zip"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check file exists
+        run: |
+          test -f "${{ inputs.file_name }}" || {
+            echo "File not found: ${{ inputs.file_name }}"
+            exit 1
+          }
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: Release ${{ inputs.version }}
+          files: ${{ inputs.file_name }}
+          generate_release_notes: true
