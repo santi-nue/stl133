@@ -2,9 +2,12 @@ package com.example.urlreader;
 
 import android.app.Activity;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Html;
+import android.text.Spanned;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -37,8 +40,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         textView = new TextView(this);
-        textView.setTextSize(14);
-        textView.setTypeface(Typeface.MONOSPACE);
+        textView.setTextSize(16);
+        textView.setTypeface(Typeface.SANS_SERIF);
+        textView.setLineSpacing(0f, 1.2f);
         textView.setPadding(24, 24, 24, 24);
         textView.setTextIsSelectable(true);
         textView.setText("Loading...");
@@ -127,7 +131,9 @@ public class MainActivity extends Activity {
                             }
 
                             reader.close();
-                            result = source.toString();
+
+                            // Convert the downloaded HTML into readable text.
+                            result = htmlToReadableText(source.toString());
                         }
                     }
                 }
@@ -144,6 +150,48 @@ public class MainActivity extends Activity {
 
             mainHandler.post(() -> textView.setText(output));
         });
+    }
+
+    private String htmlToReadableText(String html) {
+        // Remove scripts, styles, and HTML comments before parsing.
+        html = html.replaceAll(
+                "(?is)<script\\b[^>]*>.*?</script>",
+                " "
+        );
+
+        html = html.replaceAll(
+                "(?is)<style\\b[^>]*>.*?</style>",
+                " "
+        );
+
+        html = html.replaceAll(
+                "(?is)<!--.*?-->",
+                " "
+        );
+
+        Spanned parsedHtml;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            parsedHtml = Html.fromHtml(
+                    html,
+                    Html.FROM_HTML_MODE_LEGACY
+            );
+        } else {
+            parsedHtml = Html.fromHtml(html);
+        }
+
+        String readable = parsedHtml.toString();
+
+        // Replace non-breaking spaces with normal spaces.
+        readable = readable.replace('\u00A0', ' ');
+
+        // Collapse repeated spaces and tabs.
+        readable = readable.replaceAll("[ \\t\\x0B\\f\\r]+", " ");
+
+        // Reduce excessive blank lines.
+        readable = readable.replaceAll("\\n\\s*\\n\\s*\\n+", "\n\n");
+
+        return readable.trim();
     }
 
     private String readFirstLine(File file) throws Exception {
